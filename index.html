@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Butterfly Love Surprise 💜</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    overflow:hidden;
+    height:100vh;
+    background:linear-gradient(180deg,#7000ff,#b000ff,#ff4fd8);
+    color:white;
+}
+
+/* SCREENS */
+
+.screen{
+    width:100%;
+    height:100vh;
+    display:none;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    position:absolute;
+    top:0;
+    left:0;
+    text-align:center;
+}
+
+.active{
+    display:flex;
+}
+
+/* TIMER */
+
+.timer-box{
+    margin-top:20px;
+    background:rgba(255,255,255,0.15);
+    padding:25px 45px;
+    border-radius:25px;
+    font-size:55px;
+    backdrop-filter:blur(12px);
+    box-shadow:0 0 30px rgba(255,255,255,0.3);
+    animation:pulse 2s infinite;
+}
+
+.timer-text{
+    margin-top:20px;
+    font-size:18px;
+}
+
+/* BUTTERFLIES */
+
+#butterflyContainer{
+    position:absolute;
+    width:100%;
+    height:100%;
+    overflow:hidden;
+}
+
+.butterfly{
+    position:absolute;
+    font-size:55px;
+    cursor:pointer;
+    animation:fly linear infinite;
+    transition:0.3s;
+}
+
+.butterfly:hover{
+    transform:scale(1.2);
+}
+
+@keyframes fly{
+    0%{
+        transform:translateY(110vh) translateX(0);
+        opacity:0;
+    }
+
+    10%{
+        opacity:1;
+    }
+
+    100%{
+        transform:translateY(-120vh) translateX(200px);
+        opacity:1;
+    }
+}
+
+/* MESSAGE CARD */
+
+.card{
+    position:fixed;
+    width:320px;
+    background:white;
+    color:#7000ff;
+    padding:30px;
+    border-radius:25px;
+    text-align:center;
+    display:none;
+    z-index:999;
+    box-shadow:0 0 35px rgba(0,0,0,0.4);
+    animation:popup 0.5s ease;
+}
+
+.card h2{
+    margin-bottom:15px;
+}
+
+.card button{
+    margin-top:20px;
+    padding:12px 22px;
+    border:none;
+    border-radius:15px;
+    background:#ff4fd8;
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+}
+
+/* FINAL */
+
+.final-text{
+    font-size:65px;
+    animation:pulse 1.5s infinite;
+}
+
+.big-heart{
+    font-size:120px;
+    margin-top:20px;
+    animation:heartBeat 1s infinite;
+}
+
+/* HEARTS */
+
+.heart{
+    position:absolute;
+    color:pink;
+    font-size:25px;
+    animation:floatUp 6s linear infinite;
+    opacity:0.7;
+}
+
+@keyframes floatUp{
+    0%{
+        transform:translateY(100vh);
+        opacity:0;
+    }
+
+    20%{
+        opacity:1;
+    }
+
+    100%{
+        transform:translateY(-120vh);
+        opacity:0;
+    }
+}
+
+/* ANIMATIONS */
+
+@keyframes pulse{
+    0%{transform:scale(1);}
+    50%{transform:scale(1.05);}
+    100%{transform:scale(1);}
+}
+
+@keyframes heartBeat{
+    0%{transform:scale(1);}
+    50%{transform:scale(1.2);}
+    100%{transform:scale(1);}
+}
+
+@keyframes popup{
+    from{
+        transform:scale(0.5);
+        opacity:0;
+    }
+
+    to{
+        transform:scale(1);
+        opacity:1;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- BGM -->
+
+<audio id="bgm" loop>
+    <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_5c4d2dfe6f.mp3?filename=romantic-love-11786.mp3" type="audio/mp3">
+</audio>
+
+<!-- TIMER SCREEN -->
+
+<section id="timerScreen" class="screen active">
+
+    <h1>✨ A Surprise Is Waiting ✨</h1>
+
+    <div class="timer-box" id="countdown">
+        00:00:10
+    </div>
+
+    <p class="timer-text">
+        Wait for the magic 💜
+    </p>
+
+</section>
+
+<!-- BUTTERFLY SCREEN -->
+
+<section id="butterflyScreen" class="screen">
+
+    <h1 style="margin-top:40px;">
+        Touch the butterflies 🦋
+    </h1>
+
+    <div id="butterflyContainer"></div>
+
+</section>
+
+<!-- MESSAGE CARD -->
+
+<div class="card" id="messageCard">
+
+    <h2>💌 Cute Message</h2>
+
+    <p id="loveMessage"></p>
+
+    <button id="nextBtn">
+        Next Surprise 🎁
+    </button>
+
+</div>
+
+<!-- GIFT CARD -->
+
+<div class="card" id="giftCard">
+
+    <h1>🎁</h1>
+
+    <h2>A Tiny Gift 💖</h2>
+
+    <p>
+        Thank you for being in my life 💜
+        <br><br>
+        You make every moment beautiful ✨
+    </p>
+
+    <button id="finalBtn">
+        Final Message ❤️
+    </button>
+
+</div>
+
+<!-- FINAL SCREEN -->
+
+<section id="finalScreen" class="screen">
+
+    <h1 class="final-text">
+        LOVE YOU ❤️
+    </h1>
+
+    <div class="big-heart">
+        💖
+    </div>
+
+</section>
+
+<script>
+
+/* START MUSIC ON TOUCH */
+
+document.body.addEventListener("click",()=>{
+
+    document.getElementById("bgm").play();
+
+},{once:true});
+
+/* TIMER */
+
+let time = 10;
+
+const countdown = document.getElementById("countdown");
+
+const timerScreen = document.getElementById("timerScreen");
+
+const butterflyScreen = document.getElementById("butterflyScreen");
+
+const finalScreen = document.getElementById("finalScreen");
+
+const timer = setInterval(()=>{
+
+    let hrs = String(Math.floor(time/3600)).padStart(2,'0');
+
+    let mins = String(Math.floor((time%3600)/60)).padStart(2,'0');
+
+    let secs = String(time%60).padStart(2,'0');
+
+    countdown.innerHTML = `${hrs}:${mins}:${secs}`;
+
+    time--;
+
+    if(time < 0){
+
+        clearInterval(timer);
+
+        timerScreen.classList.remove("active");
+
+        butterflyScreen.classList.add("active");
+
+        createButterflies();
+
+        createHearts();
+    }
+
+},1000);
+
+/* LOVE MESSAGES */
+
+const messages = [
+
+    "You are my happiness 💖",
+
+    "Your smile is magical ✨",
+
+    "Life feels beautiful with you 🥰",
+
+    "I’m lucky to have you 💜",
+
+    "Every moment with you is special ❤️",
+
+    "You are my favorite person 🌸"
+
+];
+
+/* CREATE BUTTERFLIES */
+
+function createButterflies(){
+
+    const container =
+    document.getElementById("butterflyContainer");
+
+    for(let i=0;i<10;i++){
+
+        const butterfly =
+        document.createElement("div");
+
+        butterfly.classList.add("butterfly");
+
+        butterfly.innerHTML = "🦋";
+
+        butterfly.style.left =
+        Math.random()*90 + "%";
+
+        butterfly.style.animationDuration =
+        (5 + Math.random()*5) + "s";
+
+        butterfly.style.top =
+        Math.random()*100 + "%";
+
+        butterfly.onclick = ()=>{
+
+            butterfly.innerHTML = "💖";
+
+            butterfly.style.transform =
+            "scale(1.5)";
+
+            const randomMessage =
+            messages[Math.floor(
+            Math.random()*messages.length)];
+
+            document.getElementById("loveMessage")
+            .innerHTML = randomMessage;
+
+            document.getElementById("messageCard")
+            .style.display = "block";
+        };
+
+        container.appendChild(butterfly);
+    }
+}
+
+/* FLOATING HEARTS */
+
+function createHearts(){
+
+    setInterval(()=>{
+
+        const heart =
+        document.createElement("div");
+
+        heart.classList.add("heart");
+
+        heart.innerHTML = "💖";
+
+        heart.style.left =
+        Math.random()*100 + "%";
+
+        heart.style.fontSize =
+        (20 + Math.random()*30) + "px";
+
+        document.body.appendChild(heart);
+
+        setTimeout(()=>{
+
+            heart.remove();
+
+        },6000);
+
+    },300);
+}
+
+/* NEXT BUTTON */
+
+document.getElementById("nextBtn")
+.addEventListener("click",()=>{
+
+    document.getElementById("messageCard")
+    .style.display = "none";
+
+    document.getElementById("giftCard")
+    .style.display = "block";
+});
+
+/* FINAL BUTTON */
+
+document.getElementById("finalBtn")
+.addEventListener("click",()=>{
+
+    document.getElementById("giftCard")
+    .style.display = "none";
+
+    butterflyScreen.classList.remove("active");
+
+    finalScreen.classList.add("active");
+});
+
+</script>
+
+</body>
+</html>
